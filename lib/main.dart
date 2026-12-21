@@ -38,7 +38,7 @@ class TheGameApp extends StatelessWidget {
           scaffoldBackgroundColor: const Color(0xFF080A10),
           primaryColor: const Color(0xFFFFD783),
           colorScheme: const ColorScheme.dark(
-            primary: Color(0xFFD4AF37),
+            primary: Color(0xFFFFD783),
             secondary: Color(0xFF0A5C36),
             surface: Color(0xFF12121A),
           ),
@@ -46,7 +46,7 @@ class TheGameApp extends StatelessWidget {
             ThemeData.dark().textTheme,
           ).apply(
             bodyColor: Colors.white,
-            displayColor: const Color(0xFFD4AF37),
+            displayColor: const Color(0xFFFFD783),
           ),
           useMaterial3: true,
         ),
