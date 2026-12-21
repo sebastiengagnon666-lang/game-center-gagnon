@@ -74,7 +74,7 @@ class _SequenceScreenState extends State<SequenceScreen> {
         Padding(padding: EdgeInsets.all(8), child: Text(status, style: TextStyle(color: Colors.white70))),
         Expanded(child: Center(child: AspectRatio(aspectRatio: 1, child: GridView.builder(
           physics: NeverScrollableScrollPhysics(),
-          gridDelegate: intCount(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 8, crossAxisSpacing: 3, mainAxisSpacing: 3),
           itemCount: 64,
           itemBuilder: (_, i) {
             final r = i ~/ 8, c = i % 8;
@@ -91,5 +91,4 @@ class _SequenceScreenState extends State<SequenceScreen> {
     );
   }
 
-  SliverGridDelegateWithFixedCrossAxisCount intCount() => SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 8);
 }

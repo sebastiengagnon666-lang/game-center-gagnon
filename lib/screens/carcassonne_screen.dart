@@ -58,7 +58,7 @@ class _CarcassonneScreenState extends State<CarcassonneScreen> {
         Padding(padding: EdgeInsets.all(12), child: Text(status, style: TextStyle(color: Colors.white70))),
         Expanded(child: Center(child: AspectRatio(aspectRatio: 1, child: GridView.builder(
           physics: NeverScrollableScrollPhysics(),
-          gridDelegate: intCount(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 5, crossAxisSpacing: 3, mainAxisSpacing: 3),
           itemCount: 25,
           itemBuilder: (_, i) {
             final r = i ~/ 5, c = i % 5;
@@ -71,5 +71,4 @@ class _CarcassonneScreenState extends State<CarcassonneScreen> {
       ])),
     );
   }
-  SliverGridDelegateWithFixedCrossAxisCount intCount() => SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 5);
 }
