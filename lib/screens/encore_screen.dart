@@ -32,7 +32,7 @@ class _EncoreScreenState extends State<EncoreScreen> {
     setState(() {
       diceColor = _random.nextInt(4);
       diceNum = 1 + _random.nextInt(6);
-      status = 'Coche une case ${_['Rouge','Jaune','Vert','Bleu'][diceColor]} ≤ $diceNum';
+      status = "Coche une case ${['Rouge', 'Jaune', 'Vert', 'Bleu'][diceColor]} ≤ $diceNum";
     });
   }
 
