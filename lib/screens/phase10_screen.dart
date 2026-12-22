@@ -33,7 +33,7 @@ class _Phase10ScreenState extends State<Phase10Screen> {
     _hand = [];
     for (var i = 0; i < 10; i++) _hand.add(_deck.removeLast());
     _hand.sort((a, b) => a[0].compareTo(b[0]));
-    _discard = [_deck.removeLast()];
+    _discard = _deck.removeLast();
     _phase = 0; _completed = false; _over = false;
     _status = 'Phase 1: ${_phases[0]}';
     setState(() {});

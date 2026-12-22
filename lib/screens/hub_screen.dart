@@ -496,7 +496,7 @@ class _HubScreenState extends State<HubScreen> {
       return;
     }
     if (game.name == 'RAILROAD INK' || game.name.contains('RAILROAD')) {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RailroadInkScreen()));
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RailroadScreen()));
       return;
     }
     if (game.name == 'MONOPOLY' || game.name.contains('MONOPOLY')) {

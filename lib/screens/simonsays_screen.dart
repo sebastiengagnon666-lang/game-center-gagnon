@@ -114,7 +114,7 @@ class _SimonSaysScreenState extends State<SimonSaysScreen> {
                         color: lit ? _colors[i] : _colors[i].withOpacity(0.35),
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: lit
-                            ? [BoxShadow(color: _colors[i].withOpacity(0.7), blurRadius: 20, spread: 2)]
+                            ? [BoxShadow(color: _colors[i].withOpacity(0.7), blurRadius: 20, spreadRadius: 2)]
                             : [],
                         border: Border.all(color: Colors.white24, width: 2),
                       ),
