@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -9,30 +10,26 @@ class SequenceScreen extends StatefulWidget {
 
 class _SequenceScreenState extends State<SequenceScreen> {
   static const _gold = Color(0xFFFFD783);
-  late List<List<int>> board;
-  int turn = 1;
-  String status = 'Joueur 1';
+  final _random = Random();
+  late List<List<int>> grid;
+  String status = 'Joue';
 
   @override
   void initState() {
     super.initState();
-    board = List.generate(8, (_) => List.filled(8, 0));
+    _new();
   }
 
   void _new() {
-    setState(() {
-      board = List.generate(8, (_) => List.filled(8, 0));
-      turn = 1;
-      status = 'Joueur 1';
-    });
+    grid = List.generate(8, (_) => List.generate(8, (_) => _random.nextInt(3)));
+    status = 'Touche une case';
+    setState(() {});
   }
 
-  void _play(int r, int c) {
-    if (board[r][c] != 0) return;
+  void _tap(int r, int c) {
     setState(() {
-      board[r][c] = turn;
-      turn = 3 - turn;
-      status = 'Joueur $turn';
+      grid[r][c] = (grid[r][c] + 1) % 3;
+      status = 'Case ($r,$c)';
     });
   }
 
@@ -41,7 +38,7 @@ class _SequenceScreenState extends State<SequenceScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0D14),
       appBar: AppBar(
-        title: Text('SEQUENCE', style: GoogleFonts.cinzel(color: _gold, fontWeight: FontWeight.bold)),
+        title: Text('SEQUENCE', style: GoogleFonts.cinzel(color: _gold, fontWeight: FontWeight.bold, fontSize: 14)),
         backgroundColor: const Color(0xFF10131D),
         actions: [IconButton(icon: const Icon(Icons.refresh, color: _gold), onPressed: _new)],
       ),
@@ -66,16 +63,14 @@ class _SequenceScreenState extends State<SequenceScreen> {
                   itemBuilder: (context, i) {
                     final r = i ~/ 8;
                     final c = i % 8;
-                    Color col = const Color(0xFF1A2030);
-                    if (board[r][c] == 1) col = const Color(0xFFE53935);
-                    if (board[r][c] == 2) col = const Color(0xFF1E88E5);
+                    final colors = [const Color(0xFF151B28), const Color(0xFF2A3A4A), _gold];
                     return GestureDetector(
-                      onTap: () => _play(r, c),
+                      onTap: () => _tap(r, c),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: col,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white12),
+                          color: colors[grid[r][c] % 3],
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: Colors.white10),
                         ),
                       ),
                     );

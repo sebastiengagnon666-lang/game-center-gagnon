@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -9,34 +10,27 @@ class RailroadScreen extends StatefulWidget {
 
 class _RailroadScreenState extends State<RailroadScreen> {
   static const _gold = Color(0xFFFFD783);
+  final _random = Random();
   late List<List<int>> grid;
-  String status = 'Dessine ton reseau';
+  String status = 'Joue';
 
   @override
   void initState() {
     super.initState();
-    grid = List.generate(7, (_) => List.filled(7, 0));
+    _new();
   }
 
   void _new() {
-    setState(() {
-      grid = List.generate(7, (_) => List.filled(7, 0));
-      status = 'Dessine ton reseau';
-    });
+    grid = List.generate(7, (_) => List.generate(7, (_) => _random.nextInt(3)));
+    status = 'Touche une case';
+    setState(() {});
   }
 
-  void _place(int r, int c, int v) {
+  void _tap(int r, int c) {
     setState(() {
-      grid[r][c] = v;
-      status = 'Case ($r,$c) = $v';
+      grid[r][c] = (grid[r][c] + 1) % 3;
+      status = 'Case ($r,$c)';
     });
-  }
-
-  Color _c(int v) {
-    if (v == 1) return const Color(0xFF78909C);
-    if (v == 2) return const Color(0xFF42A5F5);
-    if (v == 3) return _gold;
-    return const Color(0xFF151B28);
   }
 
   @override
@@ -62,20 +56,19 @@ class _RailroadScreenState extends State<RailroadScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 7,
-                    crossAxisSpacing: 3,
-                    mainAxisSpacing: 3,
+                    crossAxisSpacing: 4,
+                    mainAxisSpacing: 4,
                   ),
                   itemCount: 49,
                   itemBuilder: (context, i) {
                     final r = i ~/ 7;
                     final c = i % 7;
+                    final colors = [const Color(0xFF151B28), const Color(0xFF2A3A4A), _gold];
                     return GestureDetector(
-                      onTap: () => _place(r, c, 1),
-                      onLongPress: () => _place(r, c, 2),
-                      onDoubleTap: () => _place(r, c, 3),
+                      onTap: () => _tap(r, c),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: _c(grid[r][c]),
+                          color: colors[grid[r][c] % 3],
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: Colors.white10),
                         ),
@@ -84,10 +77,6 @@ class _RailroadScreenState extends State<RailroadScreen> {
                   },
                 ),
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.only(bottom: 16),
-              child: Text('Tap = route · Long = rail · Double = gare', style: TextStyle(color: Colors.white38, fontSize: 12)),
             ),
           ],
         ),

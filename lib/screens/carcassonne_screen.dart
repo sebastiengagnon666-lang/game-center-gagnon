@@ -12,9 +12,7 @@ class _CarcassonneScreenState extends State<CarcassonneScreen> {
   static const _gold = Color(0xFFFFD783);
   final _random = Random();
   late List<List<int>> grid;
-  int score = 0;
-  int meeples = 7;
-  String status = 'Place des tuiles';
+  String status = 'Joue';
 
   @override
   void initState() {
@@ -23,37 +21,16 @@ class _CarcassonneScreenState extends State<CarcassonneScreen> {
   }
 
   void _new() {
-    grid = List.generate(5, (_) => List.filled(5, -1));
-    grid[2][2] = 0;
-    score = 0;
-    meeples = 7;
-    status = 'Place une tuile adjacente';
+    grid = List.generate(5, (_) => List.generate(5, (_) => _random.nextInt(3)));
+    status = 'Touche une case';
     setState(() {});
   }
 
-  void _place(int r, int c) {
-    if (grid[r][c] != -1) return;
-    bool touch = false;
-    for (final d in [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
-      final nr = r + d[0];
-      final nc = c + d[1];
-      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5 && grid[nr][nc] != -1) touch = true;
-    }
-    if (!touch) return;
+  void _tap(int r, int c) {
     setState(() {
-      grid[r][c] = _random.nextInt(4);
-      score += 1 + _random.nextInt(3);
-      if (meeples > 0 && _random.nextBool()) {
-        meeples--;
-        score += 2;
-      }
-      status = 'Score $score — Meeples $meeples';
+      grid[r][c] = (grid[r][c] + 1) % 3;
+      status = 'Case ($r,$c)';
     });
-  }
-
-  Color _tileColor(int t) {
-    const cols = [Color(0xFF66BB6A), Color(0xFF42A5F5), Color(0xFFFFCA28), Color(0xFF8D6E63)];
-    return t < 0 ? const Color(0xFF1A2030) : cols[t];
   }
 
   @override
@@ -61,7 +38,7 @@ class _CarcassonneScreenState extends State<CarcassonneScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0D14),
       appBar: AppBar(
-        title: Text('CARCASSONNE', style: GoogleFonts.cinzel(color: _gold, fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text('CARCASSONNE', style: GoogleFonts.cinzel(color: _gold, fontWeight: FontWeight.bold, fontSize: 14)),
         backgroundColor: const Color(0xFF10131D),
         actions: [IconButton(icon: const Icon(Icons.refresh, color: _gold), onPressed: _new)],
       ),
@@ -86,13 +63,14 @@ class _CarcassonneScreenState extends State<CarcassonneScreen> {
                   itemBuilder: (context, i) {
                     final r = i ~/ 5;
                     final c = i % 5;
+                    final colors = [const Color(0xFF151B28), const Color(0xFF2A3A4A), _gold];
                     return GestureDetector(
-                      onTap: () => _place(r, c),
+                      onTap: () => _tap(r, c),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: _tileColor(grid[r][c]),
+                          color: colors[grid[r][c] % 3],
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: Colors.white10),
                         ),
                       ),
                     );

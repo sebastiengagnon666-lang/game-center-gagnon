@@ -22,7 +22,7 @@ class _KingdominoScreenState extends State<KingdominoScreen> {
     Color(0xFFEF5350), // montagne
   ];
   late List<List<int?>> board; // 5x5, null empty, -1 castle
-  late List<List<int>> current; // domino [t1, crowns1, t2, crowns2]
+  late List<int> current; // domino [t1, crowns1, t2, crowns2]
   int score = 0;
   String status = 'Place le domino adjacent au château ou terrain';
 

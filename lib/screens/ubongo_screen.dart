@@ -12,7 +12,7 @@ class _UbongoScreenState extends State<UbongoScreen> {
   static const _gold = Color(0xFFFFD783);
   final _random = Random();
   late List<List<int>> grid;
-  String status = 'Remplis la grille';
+  String status = 'Joue';
 
   @override
   void initState() {
@@ -21,15 +21,15 @@ class _UbongoScreenState extends State<UbongoScreen> {
   }
 
   void _new() {
-    grid = List.generate(5, (_) => List.generate(5, (_) => _random.nextBool() ? 1 : 0));
-    status = 'Touche les cases';
+    grid = List.generate(5, (_) => List.generate(5, (_) => _random.nextInt(3)));
+    status = 'Touche une case';
     setState(() {});
   }
 
   void _tap(int r, int c) {
     setState(() {
-      grid[r][c] = grid[r][c] == 2 ? 0 : 2;
-      status = 'Cases: ${grid.expand((e) => e).where((v) => v == 2).length}';
+      grid[r][c] = (grid[r][c] + 1) % 3;
+      status = 'Case ($r,$c)';
     });
   }
 
@@ -38,7 +38,7 @@ class _UbongoScreenState extends State<UbongoScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0D14),
       appBar: AppBar(
-        title: Text('UBONGO', style: GoogleFonts.cinzel(color: _gold, fontWeight: FontWeight.bold)),
+        title: Text('UBONGO', style: GoogleFonts.cinzel(color: _gold, fontWeight: FontWeight.bold, fontSize: 14)),
         backgroundColor: const Color(0xFF10131D),
         actions: [IconButton(icon: const Icon(Icons.refresh, color: _gold), onPressed: _new)],
       ),
@@ -63,14 +63,12 @@ class _UbongoScreenState extends State<UbongoScreen> {
                   itemBuilder: (context, i) {
                     final r = i ~/ 5;
                     final c = i % 5;
-                    Color col = const Color(0xFF0F1420);
-                    if (grid[r][c] == 1) col = const Color(0xFF2A3A4A);
-                    if (grid[r][c] == 2) col = _gold;
+                    final colors = [const Color(0xFF151B28), const Color(0xFF2A3A4A), _gold];
                     return GestureDetector(
                       onTap: () => _tap(r, c),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: col,
+                          color: colors[grid[r][c] % 3],
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: Colors.white10),
                         ),

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -9,9 +10,9 @@ class LabyrintheScreen extends StatefulWidget {
 
 class _LabyrintheScreenState extends State<LabyrintheScreen> {
   static const _gold = Color(0xFFFFD783);
+  final _random = Random();
   late List<List<int>> grid;
-  int pr = 0, pc = 0;
-  String status = 'Trouve la sortie';
+  String status = 'Joue';
 
   @override
   void initState() {
@@ -20,34 +21,16 @@ class _LabyrintheScreenState extends State<LabyrintheScreen> {
   }
 
   void _new() {
-    grid = List.generate(7, (_) => List.filled(7, 0));
-    for (var i = 0; i < 12; i++) {
-      grid[i % 7][(i * 3) % 7] = 1;
-    }
-    grid[6][6] = 2;
-    pr = 0;
-    pc = 0;
-    status = 'Trouve la sortie';
+    grid = List.generate(7, (_) => List.generate(7, (_) => _random.nextInt(3)));
+    status = 'Touche une case';
     setState(() {});
   }
 
-  void _move(int dr, int dc) {
-    final nr = pr + dr;
-    final nc = pc + dc;
-    if (nr < 0 || nr > 6 || nc < 0 || nc > 6) return;
-    if (grid[nr][nc] == 1) return;
+  void _tap(int r, int c) {
     setState(() {
-      pr = nr;
-      pc = nc;
-      if (grid[pr][pc] == 2) status = 'Sortie trouvee !';
-      else status = 'Position ($pr,$pc)';
+      grid[r][c] = (grid[r][c] + 1) % 3;
+      status = 'Case ($r,$c)';
     });
-  }
-
-  Color _color(int v) {
-    if (v == 1) return const Color(0xFF263238);
-    if (v == 2) return const Color(0xFF66BB6A);
-    return const Color(0xFF151B28);
   }
 
   @override
@@ -55,7 +38,7 @@ class _LabyrintheScreenState extends State<LabyrintheScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0D14),
       appBar: AppBar(
-        title: Text('LABYRINTHE', style: GoogleFonts.cinzel(color: _gold, fontWeight: FontWeight.bold)),
+        title: Text('LABYRINTHE', style: GoogleFonts.cinzel(color: _gold, fontWeight: FontWeight.bold, fontSize: 14)),
         backgroundColor: const Color(0xFF10131D),
         actions: [IconButton(icon: const Icon(Icons.refresh, color: _gold), onPressed: _new)],
       ),
@@ -73,45 +56,28 @@ class _LabyrintheScreenState extends State<LabyrintheScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 7,
-                    crossAxisSpacing: 3,
-                    mainAxisSpacing: 3,
+                    crossAxisSpacing: 4,
+                    mainAxisSpacing: 4,
                   ),
                   itemCount: 49,
                   itemBuilder: (context, i) {
                     final r = i ~/ 7;
                     final c = i % 7;
-                    final isPlayer = r == pr && c == pc;
-                    return Container(
-                      decoration: BoxDecoration(
-                        color: isPlayer ? _gold : _color(grid[r][c]),
-                        borderRadius: BorderRadius.circular(6),
+                    final colors = [const Color(0xFF151B28), const Color(0xFF2A3A4A), _gold];
+                    return GestureDetector(
+                      onTap: () => _tap(r, c),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: colors[grid[r][c] % 3],
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: Colors.white10),
+                        ),
                       ),
                     );
                   },
                 ),
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(onPressed: () => _move(-1, 0), icon: const Icon(Icons.arrow_upward, color: _gold, size: 32)),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(onPressed: () => _move(0, -1), icon: const Icon(Icons.arrow_back, color: _gold, size: 32)),
-                const SizedBox(width: 24),
-                IconButton(onPressed: () => _move(0, 1), icon: const Icon(Icons.arrow_forward, color: _gold, size: 32)),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(onPressed: () => _move(1, 0), icon: const Icon(Icons.arrow_downward, color: _gold, size: 32)),
-              ],
-            ),
-            const SizedBox(height: 12),
           ],
         ),
       ),
