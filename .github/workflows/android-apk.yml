@@ -18,6 +18,7 @@ jobs:
           test -f pubspec.yaml
           test -d lib
           test -f lib/main.dart
+          ls lib/screens | wc -l
 
       - name: Fix kingdomino type
         run: |
@@ -48,19 +49,24 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze 2>&1 | tee analyze.log || true
+        run: |
+          set -o pipefail
+          flutter analyze 2>&1 | tee analyze.log || true
 
       - name: Build APK
-        run: flutter build apk --release 2>&1 | tee build.log
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee build.log
 
-      - name: Upload logs on failure
-        if: failure()
+      - name: Upload logs always
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-logs
           path: |
             analyze.log
             build.log
+          if-no-files-found: ignore
 
       - name: Upload APK
         if: success()
