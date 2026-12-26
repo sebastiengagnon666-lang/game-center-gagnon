@@ -9,23 +9,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Check project files
+      - name: Check project
         run: |
-          ls -la
           test -f pubspec.yaml
           test -d lib
           test -f lib/main.dart
           ls lib/screens | wc -l
+          ls assets/images || true
 
       - name: Fix kingdomino type
-        run: |
-          sed -i 's/late List<List<int>> current;/late List<int> current;/g' lib/screens/kingdomino_screen.dart || true
+        run: sed -i 's/late List<List<int>> current;/late List<int> current;/g' lib/screens/kingdomino_screen.dart || true
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
@@ -35,7 +32,7 @@ jobs:
           cp -a lib lib_backup
           cp pubspec.yaml pubspec_backup.yaml
 
-      - name: Create Android platform
+      - name: Flutter create android
         run: flutter create --platforms=android --org com.gamecenter .
 
       - name: Restore sources
@@ -43,29 +40,20 @@ jobs:
           rm -rf lib
           mv lib_backup lib
           cp pubspec_backup.yaml pubspec.yaml
-          head -5 lib/main.dart
 
-      - name: Get dependencies
-        run: flutter pub get
-
-      - name: Analyze
-        run: |
-          set -o pipefail
-          flutter analyze 2>&1 | tee analyze.log || true
+      - run: flutter pub get
 
       - name: Build APK
         run: |
           set -o pipefail
           flutter build apk --release 2>&1 | tee build.log
 
-      - name: Upload logs always
+      - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-logs
-          path: |
-            analyze.log
-            build.log
+          path: build.log
           if-no-files-found: ignore
 
       - name: Upload APK
